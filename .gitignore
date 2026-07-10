@@ -1,1 +1,4 @@
 ElegantConvertChecker.Core.iml
+.idea
+ElegantConvertChecker.Core/target/*
+ElegantConvertChecker.Core/target/classes
