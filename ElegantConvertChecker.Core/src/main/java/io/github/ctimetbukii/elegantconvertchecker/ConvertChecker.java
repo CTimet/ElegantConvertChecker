@@ -11,6 +11,7 @@ public class ConvertChecker {
      * <p><b>Examples for primitive/wrapper types:</b></p>
      * <ul>
      *   <li>{@code isConvertible("123", Integer.class)} returns {@code true}.</li>
+     *   <li>{@code isConvertible("123", Float.class)} returns {@code true}.</li>
      *   <li>{@code isConvertible("123.12", Float.class)} returns {@code true}.</li>
      *   <li>{@code isConvertible("123.13324234234", Double.class)} returns {@code true}.</li>
      *   <li>{@code isConvertible("123.13324234234", Float.class)} returns {@code false} due to precision loss (truncation).</li>
@@ -372,31 +373,31 @@ public class ConvertChecker {
     }
 
     // legal single bool char
-    private static final Set<Character> TRUE_INTERPRETABLE_CHARS = new HashSet<>();
-    private static final Set<Character> FALSE_INTERPRETABLE_CHARS = new HashSet<>();
+    private static final Set<String> TRUE_INTERPRETABLE_STRS = new HashSet<>();
+    private static final Set<String> FALSE_INTERPRETABLE_STRS = new HashSet<>();
 
     static {
-        TRUE_INTERPRETABLE_CHARS.add('T'); TRUE_INTERPRETABLE_CHARS.add('t');
-        TRUE_INTERPRETABLE_CHARS.add('Y'); TRUE_INTERPRETABLE_CHARS.add('y');
-        TRUE_INTERPRETABLE_CHARS.add('1');
+        TRUE_INTERPRETABLE_STRS.add("T"); TRUE_INTERPRETABLE_STRS.add("t");
+        TRUE_INTERPRETABLE_STRS.add("Y"); TRUE_INTERPRETABLE_STRS.add("y");
+        TRUE_INTERPRETABLE_STRS.add("1");
 
-        FALSE_INTERPRETABLE_CHARS.add('F'); FALSE_INTERPRETABLE_CHARS.add('f');
-        FALSE_INTERPRETABLE_CHARS.add('N'); FALSE_INTERPRETABLE_CHARS.add('n');
-        FALSE_INTERPRETABLE_CHARS.add('0');
+        FALSE_INTERPRETABLE_STRS.add("F"); FALSE_INTERPRETABLE_STRS.add("f");
+        FALSE_INTERPRETABLE_STRS.add("N"); FALSE_INTERPRETABLE_STRS.add("n");
+        FALSE_INTERPRETABLE_STRS.add("0");
     }
 
     /**
-     * Get {@code Set<Character> TRUE_INTERPRETABLE_CHARS} —— The collection of characters recognized as {@code true}.
+     * Get {@code Set<Character> TRUE_INTERPRETABLE_STRS} —— The collection of strings recognized as {@code true}.
      */
-    public static Set<Character> getTrueInterpretableChars() {
-        return TRUE_INTERPRETABLE_CHARS;
+    public static Set<String> getTrueInterpretableStrs() {
+        return TRUE_INTERPRETABLE_STRS;
     }
 
     /**
-     * Get {@code Set<Character> FALSE_INTERPRETABLE_CHARS} —— The collection of characters recognized as {@code false}.
+     * Get {@code Set<Character> FALSE_INTERPRETABLE_STRS} —— The collection of strings recognized as {@code false}.
      */
-    public static Set<Character> getFalseInterpretableChars() {
-        return FALSE_INTERPRETABLE_CHARS;
+    public static Set<String> getFalseInterpretableStrs() {
+        return FALSE_INTERPRETABLE_STRS;
     }
 
 
@@ -417,9 +418,12 @@ public class ConvertChecker {
      * <p>
      * For {@code Boolean} and {@code boolean} targets, the following lenient parsing rules apply:
      * <ul>
-     *   <li>Single-character strings: {@code 'T'}, {@code 't'}, {@code 'Y'}, {@code 'y'}, and {@code '1'}
-     *       are interpreted as {@code true}, while {@code 'F'}, {@code 'f'}, {@code 'N'}, {@code 'n'},
-     *       and {@code '0'} are interpreted as {@code false}.</li>
+     *   <li>Single-character strings: All strings contained in {@link #getTrueInterpretableStrs()}
+     *              are interpreted as {@code true}, which contains {@code 'T'}, {@code 't'}, {@code 'Y'},
+     *               {@code 'y'} and {@code '1'} in default;<br/>
+     *               All strings contained in {@link #getFalseInterpretableStrs()} are interpreted as {@code false},
+     *               which contains {@code 'F'}, {@code 'f'}, {@code 'N'}, {@code 'n'}, and
+     *                   {@code '0'} in default.</li>
      *   <li>Multi-character strings: case-insensitive comparison with {@code "true"} and {@code "false"}.</li>
      * </ul>
      * For enum cases, the following rules apply:
@@ -476,10 +480,9 @@ public class ConvertChecker {
 
             // bool, ease match
             if (targetType == Boolean.class || targetType == Boolean.TYPE) {
-                // specific chars
-                if (trimmed.length() == 1) {
-                    char c = trimmed.charAt(0);
-                    return TRUE_INTERPRETABLE_CHARS.contains(c) || FALSE_INTERPRETABLE_CHARS.contains(c);
+                // specific strs
+                if (TRUE_INTERPRETABLE_STRS.contains(trimmed) || FALSE_INTERPRETABLE_STRS.contains(trimmed)) {
+                    return true;
                 }
 
                 return trimmed.equalsIgnoreCase("true") || trimmed.equalsIgnoreCase("false");
