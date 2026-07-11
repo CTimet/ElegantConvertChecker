@@ -2,7 +2,7 @@
 
 # ElegantConvertChecker
 
-😉 Check elegantly, Convert elegantly. 🥰
+😉 Check elegantly, Convert elegantly  🥰
 
 [中文文档](README_CN.md)
 
@@ -45,12 +45,12 @@ ElegantConvertChecker
 
 `ConvertChecker` provides static methods to check **whether** a string can be converted to a target type. It does not perform the actual conversion — it only returns a `boolean`.
 
-| Method | Strategy | Description |
-|--------|----------|-------------|
-| `isConvertible(source, type)` | CONVERT | Strictest check — the string must exactly match the expected format |
-| `isCoercible(source, type)` | COERCE | Lenient check — allows precision loss (e.g., double → float truncation) |
-| `isInterpretable(source, type)` | INTERPRET | Flexible check — trims whitespace, case-insensitive bools, custom tokens |
-| `isCoercibleWithInterpretable(source, type)` | COERCE_WITH_INTERPRET | Combined — returns `true` if either interpret or coerce succeeds |
+| Method | Strategy | Description                                                                                        |
+|--------|----------|----------------------------------------------------------------------------------------------------|
+| `isConvertible(source, type)` | CONVERT | Strictest check — the string must exactly match the expected format                                |
+| `isCoercible(source, type)` | COERCE | Lenient check — allows precision loss (e.g., double → float truncation)                            |
+| `isInterpretable(source, type)` | INTERPRET | Flexible check — trims whitespace, case-insensitive bools, custom tokens                           |
+| `isCoercibleWithInterpretable(source, type)` | COERCE_WITH_INTERPRET | Combined Lenient check with flexible check — returns `true` if either interpret or coerce succeeds |
 
 Each method also has convenience variants for specific types (e.g., `isConvertibleToInt`, `isCoercibleToFloat`, `isInterpretableToBool`).
 
@@ -61,9 +61,15 @@ Each method also has convenience variants for specific types (e.g., `isConvertib
 ```java
 // Default true tokens: "T", "t", "Y", "y", "1"
 ConvertChecker.getTrueInterpretableStrs().add("✓");
+// now
+ConvertChecker.isInterpretable("是", Boolean.class); // will returns true.'✓' can be interpreted into boolean type now.
+Converter.interpretToBool("是"); // will returns true.
 
 // Default false tokens: "F", "f", "N", "n", "0"
 ConvertChecker.getFalseInterpretableStrs().add("✗");
+// now
+ConvertChecker.isInterpretable("✗", Boolean.class); // will returns true，'✗' can be interpreted into boolean type now.
+Converter.interpretToBool("✗"); // will returns false
 ```
 
 ### Converter
@@ -122,15 +128,15 @@ Converter.coerceTo("12345678901234567890", BigInteger.class); // → BigInteger
 
 ### 3. INTERPRET (Interpretive)
 
-The most flexible strategy. Trims whitespace, supports case-insensitive boolean matching, and configurable single-character tokens.
+The most flexible strategy. Trims whitespace, supports case-insensitive boolean matching, and configurable character tokens.
 
-| Rule | Behavior |
-|------|----------|
-| Whitespace | Trimmed before parsing (except String/Object) |
-| Boolean | Case-insensitive `"true"`/`"false"` + single-char tokens (`T`, `t`, `Y`, `y`, `1` → true; `F`, `f`, `N`, `n`, `0` → false) |
-| Enum | Case-insensitive name match |
-| Float | Rejects if truncation would occur (exact representation required) |
-| Empty/blank source | Returns `Optional.empty()` (except String/Object) |
+| Rule | Behavior                                                                                                                  |
+|------|---------------------------------------------------------------------------------------------------------------------------|
+| Whitespace | Trimmed before parsing (except String/Object)                                                                             |
+| Boolean | Case-insensitive `"true"`/`"false"` + configured tokens (`T`, `t`, `Y`, `y`, `1` → true; `F`, `f`, `N`, `n`, `0` → false) |
+| Enum | Case-insensitive name match                                                                                               |
+| Float | Rejects if truncation would occur (exact representation required)                                                         |
+| Empty/blank source | Returns `Optional.empty()` (except String/Object)                                                                         |
 
 **Throws:** `InterpretCastException`
 

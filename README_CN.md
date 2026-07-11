@@ -2,7 +2,7 @@
 
 # ElegantConvertChecker
 
-😉 优雅地检查，优雅地转换。🥰
+😉 优雅地检查，优雅地转换 🥰
 
 [English Documentation](README.md)
 
@@ -45,12 +45,12 @@ ElegantConvertChecker
 
 `ConvertChecker` 提供静态方法，用于检查字符串**能否**转换为目标类型。它不执行实际转换，只返回 `boolean`。
 
-| 方法 | 策略 | 描述 |
-|--------|----------|-------------|
-| `isConvertible(source, type)` | CONVERT | 最严格的检查 — 字符串必须精确匹配预期格式 |
+| 方法 | 策略 | 描述                                 |
+|--------|----------|------------------------------------|
+| `isConvertible(source, type)` | CONVERT | 最严格的检查 — 字符串必须精确匹配预期格式             |
 | `isCoercible(source, type)` | COERCE | 宽松检查 — 允许精度损失（如 double → float 截断） |
-| `isInterpretable(source, type)` | INTERPRET | 灵活检查 — 去除空白、大小写不敏感布尔值、自定义标记 |
-| `isCoercibleWithInterpretable(source, type)` | COERCE_WITH_INTERPRET | 组合 — 任意一种策略成功即返回 `true` |
+| `isInterpretable(source, type)` | INTERPRET | 灵活检查 — 去除空白、大小写不敏感布尔值、自定义标记        |
+| `isCoercibleWithInterpretable(source, type)` | COERCE_WITH_INTERPRET | 宽松检查与灵活检查的组合 — 任意一种策略成功即返回 `true`  |
 
 每个方法也有针对特定类型的便捷变体（如 `isConvertibleToInt`、`isCoercibleToFloat`、`isInterpretableToBool`）。
 
@@ -61,9 +61,15 @@ ElegantConvertChecker
 ```java
 // 默认 true 标记: "T", "t", "Y", "y", "1"
 ConvertChecker.getTrueInterpretableStrs().add("是");
+// 现在 调用
+ConvertChecker.isInterpretable("是", Boolean.class); //会返回true。‘是’现在可以被解释为布尔类型
+Converter.interpretToBool("是"); //会返回true
 
 // 默认 false 标记: "F", "f", "N", "n", "0"
 ConvertChecker.getFalseInterpretableStrs().add("否");
+//现在调用
+ConvertChecker.isInterpretable("否", Boolean.class); //会返回true，‘否’现在可以被解释为布尔类型
+Converter.interpretToBool("否"); //会返回false
 ```
 
 ### Converter
@@ -122,15 +128,15 @@ Converter.coerceTo("12345678901234567890", BigInteger.class); // → BigInteger
 
 ### 3. INTERPRET（解释模式）
 
-最灵活的策略。去除空白、支持大小写不敏感的布尔匹配、可配置的单字符标记。
+最灵活的策略。去除空白、支持大小写不敏感的布尔匹配、可配置的字符标记。
 
-| 规则 | 行为 |
-|------|------|
-| 空白字符 | 解析前去除首尾空白（String/Object 除外） |
-| 布尔值 | 大小写不敏感 `"true"`/`"false"` + 单字符标记（`T`、`t`、`Y`、`y`、`1` → true；`F`、`f`、`N`、`n`、`0` → false） |
-| 枚举 | 大小写不敏感名称匹配 |
-| Float | 若发生截断则拒绝（要求精确表示） |
-| 空/空白字符串 | 返回 `Optional.empty()`（String/Object 除外） |
+| 规则 | 行为                                                                                           |
+|------|----------------------------------------------------------------------------------------------|
+| 空白字符 | 解析前去除首尾空白（String/Object 除外）                                                                  |
+| 布尔值 | 大小写不敏感 `"true"`/`"false"` + 已配置的字符标记（`T`、`t`、`Y`、`y`、`1` → true；`F`、`f`、`N`、`n`、`0` → false） |
+| 枚举 | 大小写不敏感名称匹配                                                                                   |
+| Float | 若发生截断则拒绝（要求精确表示）                                                                             |
+| 空/空白字符串 | 返回 `Optional.empty()`（String/Object 除外）                                                      |
 
 **抛出:** `InterpretCastException`
 
