@@ -216,21 +216,12 @@ RuntimeException
 
 ### 安装
 
-将核心模块添加为依赖。首先克隆并本地安装：
-
-```bash
-git clone https://github.com/ctimetbukii/ElegantConvertChecker.git
-cd ElegantConvertChecker/ElegantConvertChecker.Core
-mvn install
-```
-
-然后在你的项目 `pom.xml` 中添加：
-
+在你的`pom.xml`中添加：
 ```xml
 <dependency>
     <groupId>io.github.ctimetbukii</groupId>
     <artifactId>elegant-convert-checker-core</artifactId>
-    <version>0.0.1</version>
+    <version>1.0.0</version>
 </dependency>
 ```
 

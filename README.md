@@ -216,21 +216,12 @@ All conversion methods throw `NullPointerException` if `source` or `targetType` 
 
 ### Installation
 
-Add the core module as a dependency. First, clone and install locally:
-
-```bash
-git clone https://github.com/ctimetbukii/ElegantConvertChecker.git
-cd ElegantConvertChecker/ElegantConvertChecker.Core
-mvn install
-```
-
-Then add to your project's `pom.xml`:
-
+add to your project's `pom.xml`: 
 ```xml
 <dependency>
     <groupId>io.github.ctimetbukii</groupId>
     <artifactId>elegant-convert-checker-core</artifactId>
-    <version>0.0.1</version>
+    <version>1.0.0</version>
 </dependency>
 ```
 
